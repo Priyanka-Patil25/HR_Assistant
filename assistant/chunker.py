@@ -99,3 +99,4 @@ if __name__ == "__main__":                                # python -m assistant.
         old = [c.sid for c in found if c.superseded]
         print(f"{len(found)} sections, {len({c.chapter for c in found})} chapters, superseded: {old}")
         print(f"{sum(len(c.pieces) for c in found)} pieces in total; first section: {found[0].label}; last: {found[-1].label}")
+
