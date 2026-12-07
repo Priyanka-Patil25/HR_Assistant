@@ -12,7 +12,10 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 from pathlib import Path
+import json
+import re
 
+from .llm import chat
 from .chunker import parse
 from .extract import MAX_ANSWER_CHARS, pick_answer
 from .guards import is_out_of_scope, remove_instructions, split_parts
@@ -49,6 +52,115 @@ def build_index(path: str) -> Index:
     return Index(parse(load_handbook()))
 
 
+
+def llm_fallback(question: str, index: Index) -> dict:
+    """Use the LLM only to select exact evidence from relevant handbook sections."""
+
+    groups = index.query_groups(question)
+    hits = index.search(question, top=3)
+
+    candidates = []
+
+    for score, chunk in hits:
+        coverage = index.coverage(groups, chunk)
+
+        # Reject irrelevant or weakly matched sections.
+        if score <= 0 or coverage < MIN_COVERAGE:
+            continue
+
+        # Never use old or superseded policies.
+        if chunk.superseded:
+            continue
+
+        candidates.append({
+            "section": chunk.label,
+            "pieces": chunk.pieces
+        })
+
+    # No reliable evidence means ask HR.
+    if not candidates:
+        return {"answer": ASK_HR, "section": None}
+
+    prompt = f"""
+Answer the employee's question using ONLY the supplied handbook evidence.
+
+Question:
+{question}
+
+Evidence:
+{json.dumps(candidates, ensure_ascii=False)}
+
+Rules:
+1. Select evidence that directly answers the question.
+2. Do not guess or use outside knowledge.
+3. Do not combine unrelated facts.
+4. Return an exact sentence or table row from the evidence.
+5. Never use superseded policies.
+6. If evidence does not answer the question, refuse.
+
+Return only valid JSON.
+
+For an answer:
+{{"answer": "exact evidence", "section": "section label"}}
+
+For a refusal:
+{{"answer": "{ASK_HR}", "section": null}}
+"""
+
+    try:
+        raw = chat([
+            {
+                "role": "system",
+                "content": "You are a strict HR handbook evidence selector."
+            },
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ])
+
+        result = json.loads(raw)
+
+        # The response must be a JSON object, not a list or another type.
+        if not isinstance(result, dict):
+            return {"answer": ASK_HR, "section": None}
+
+        answer_text = result.get("answer")
+        section = result.get("section")
+
+        # Accept the model's explicit refusal.
+        if answer_text == ASK_HR and section is None:
+            return {"answer": ASK_HR, "section": None}
+
+        # Both fields must have the correct types.
+        if not isinstance(answer_text, str) or not isinstance(section, str):
+            return {"answer": ASK_HR, "section": None}
+
+        # The section must be one of the retrieved candidates.
+        matching = next(
+            (c for c in candidates if c["section"] == section),
+            None
+        )
+
+        if matching is None:
+            return {"answer": ASK_HR, "section": None}
+
+        # The answer must exactly match a handbook sentence or table row.
+        if answer_text not in matching["pieces"]:
+            return {"answer": ASK_HR, "section": None}
+
+        # Keep the answer within the allowed size.
+        if len(answer_text) > MAX_ANSWER_CHARS:
+            return {"answer": ASK_HR, "section": None}
+
+        return {
+            "answer": answer_text,
+            "section": section
+        }
+
+    except (RuntimeError, ValueError, TypeError, KeyError, AttributeError):
+        return {"answer": ASK_HR, "section": None}
+
 def answer_one(question: str, index: Index) -> dict:
     """Answer a single (one-part) question."""
     if is_out_of_scope(question):
@@ -60,7 +172,7 @@ def answer_one(question: str, index: Index) -> dict:
         return {"answer": ASK_HR, "section": None}
     score, chunk = hits[0]
     if score < MIN_SCORE or index.coverage(groups, chunk) < MIN_COVERAGE:
-        return {"answer": ASK_HR, "section": None}
+        return llm_fallback(question, index)
     return {"answer": pick_answer(chunk, words, index, question), "section": chunk.label}
 
 

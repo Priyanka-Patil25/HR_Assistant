@@ -38,7 +38,16 @@ SYNONYMS = {
     "dad": "parents parent", "mom": "parents parent", "husband": "spouse", "wife": "spouse",
     "son": "children child", "daughter": "children child", "kid": "child children", "kids": "children child",
     # other wording
-    "forgot": "forget", "freelance": "freelancing", "freelancing": "freelance", "notice": "advance before",
+    "forgot": "forget", "freelance": "freelancing",
+    "unpaid": "without pay lwp",
+    "lwp": "leave without pay unpaid", "freelancing": "freelance", "notice": "advance before",
+    # internal job moves
+    "transfer": "move role internal",
+    "transferred": "move role internal",
+    "eligibility": "eligible qualify",
+    "eligible": "eligibility qualify",
+    "apply": "application",
+    "longest": "maximum max limit",
 }
 
 # Whole phrases rewritten before searching.
