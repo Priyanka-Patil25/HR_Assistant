@@ -1,4 +1,4 @@
-## Your Implementation Notes
+## Implementation Notes
 
 ### Project Overview
 
