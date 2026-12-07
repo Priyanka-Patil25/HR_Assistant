@@ -44,3 +44,4 @@ print(f"\n{len(questions)} questions: " + ", ".join(f"{k} {n}" for k, n in sorte
 if len(sys.argv) < 2 and len(questions) < 20:
     print("You need at least 20."); problems += 1
 print("OK, answer key looks right." if not problems else f"{problems} problem(s) to fix.")
+
