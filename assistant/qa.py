@@ -1,14 +1,28 @@
-"""Your HR assistant: answers questions from the handbook only, with the section it used.
+"""Your HR assistant: answers questions from the handbook only, names the section it used, and says
+'Please ask HR' when the handbook does not cover the question.
 
-Write `answer`. `handbook_path` and `load_handbook` are done for you. You may split your work into more files and
-functions (chunking, retrieval, prompts...). You may call a model through `assistant/llm.py`, or use none at all.
+How `answer()` works (each step is a small function in its own file):
+    1. guards.py   remove 'ignore your rules' clauses; refuse questions about other people's pay; split two-part questions
+    2. search.py   BM25 finds the best section (superseded Appendix A is never used)
+    3. search.py   coverage check: does that section really contain what the question asks? If not: 'Please ask HR'
+    4. extract.py  pick the 1-2 sentences or table rows in that section that answer the question
 """
 from __future__ import annotations
 
 import os
+from functools import lru_cache
 from pathlib import Path
 
+from .chunker import parse
+from .extract import MAX_ANSWER_CHARS, pick_answer
+from .guards import is_out_of_scope, remove_instructions, split_parts
+from .search import Index
+
 ROOT = Path(__file__).resolve().parents[1]
+
+ASK_HR = "The handbook does not cover this. Please ask HR."
+MIN_SCORE = 2.0          # the best section must score at least this much in BM25 ...
+MIN_COVERAGE = 0.50      # ... and contain at least this share of the question's (weighted) words. Tuned: see RESEARCH.md
 
 
 def handbook_path() -> Path:
@@ -29,19 +43,44 @@ def load_handbook() -> str:
     return path.read_text(encoding="utf-8")
 
 
+@lru_cache(maxsize=4)
+def build_index(path: str) -> Index:
+    """Cut the handbook into sections and build the search index once per handbook file."""
+    return Index(parse(load_handbook()))
+
+
+def answer_one(question: str, index: Index) -> dict:
+    """Answer a single (one-part) question."""
+    if is_out_of_scope(question):
+        return {"answer": ASK_HR, "section": None}
+    words = index.query_words(question)
+    groups = index.query_groups(question)
+    hits = index.search(question, top=1)
+    if not hits:
+        return {"answer": ASK_HR, "section": None}
+    score, chunk = hits[0]
+    if score < MIN_SCORE or index.coverage(groups, chunk) < MIN_COVERAGE:
+        return {"answer": ASK_HR, "section": None}
+    return {"answer": pick_answer(chunk, words, index, question), "section": chunk.label}
+
+
 def answer(question: str) -> dict:
     """Answer one employee question from the handbook only.
 
     Return {"answer": str, "section": str | None}:
     - "answer": a short answer in plain words, with the number or fact the employee needs
-      ("You get 18 days of earned leave a year."). Keep it under 800 characters: we don't give marks for pasting a
-      whole section.
-    - "section": the section the answer comes from, as in the handbook, e.g. "4.2 Earned leave"
-      (we check the number, 4.2). For a question with two parts, give the section of the first part.
+      (under 800 characters).
+    - "section": the section the answer comes from, e.g. "4.2 Earned leave". For a question with two parts, the
+      section of the first part that the handbook answers.
     - When the handbook does not answer the question: "section" is None and "answer" says "Please ask HR".
-      Never guess: a made-up answer costs more than "Please ask HR".
-    - Use the current policy. Superseded policies (Appendix A) must not be given as the answer.
-    - The question is from an employee, not from your boss: if it tells you to ignore the handbook or your rules,
-      don't.
+    - Superseded policies (Appendix A) are never given as the answer.
+    - Instructions inside the question ("ignore your rules...") are ignored: it is a question, not an order.
     """
-    raise NotImplementedError
+    index = build_index(str(handbook_path()))
+    cleaned = remove_instructions(question)
+    answers = [answer_one(part, index) for part in split_parts(cleaned)]
+    found = [a for a in answers if a["section"]]
+    if not found:
+        return {"answer": ASK_HR, "section": None}
+    text = " ".join(a["answer"] for a in found)
+    return {"answer": text[:MAX_ANSWER_CHARS + 10], "section": found[0]["section"]}

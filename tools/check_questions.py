@@ -1,6 +1,7 @@
 """Checks tests/my_questions.json against YOUR handbook, so your answer key has no typos.
 
-    python tools/check_questions.py
+    python tools/check_questions.py                              # tests/my_questions.json
+    python tools/check_questions.py tests/my_fresh_questions.json
 """
 import json, re, sys
 from collections import Counter
@@ -9,7 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.stdout.reconfigure(encoding="utf-8")
 handbook = (ROOT / "data" / "handbook.md").read_text(encoding="utf-8")
-questions = json.loads((ROOT / "tests" / "my_questions.json").read_text(encoding="utf-8"))
+FILE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "tests" / "my_questions.json"
+questions = json.loads(FILE.read_text(encoding="utf-8"))
 
 # section number -> its text (up to the next ### heading)
 sections = {}
@@ -39,6 +41,6 @@ for i, q in enumerate(questions, 1):
 
 kinds = Counter(q.get("kind", "?") for q in questions)
 print(f"\n{len(questions)} questions: " + ", ".join(f"{k} {n}" for k, n in sorted(kinds.items())))
-if len(questions) < 20:
+if len(sys.argv) < 2 and len(questions) < 20:
     print("You need at least 20."); problems += 1
 print("OK, answer key looks right." if not problems else f"{problems} problem(s) to fix.")

@@ -1,0 +1,100 @@
+[
+  {
+    "question": "Until what time do the core hours run?",
+    "section": "2.1",
+    "must_include": [
+      "16:00"
+    ],
+    "kind": "direct"
+  },
+  {
+    "question": "From what amount do I need to attach a receipt?",
+    "section": "7.2",
+    "must_include": [
+      "300"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "What is the budget per person for a team outing?",
+    "section": "7.6",
+    "must_include": [
+      "1500"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "What share of the repair cost do I pay if my laptop is damaged through carelessness?",
+    "section": "9.3",
+    "must_include": [
+      "25"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "What is the longest unpaid leave I can take?",
+    "section": "4.8",
+    "must_include": [
+      "60"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "How many days of earned leave do I earn each month?",
+    "section": "4.2",
+    "must_include": [
+      "2"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "What portion of my CTC is basic salary?",
+    "section": "17.2",
+    "must_include": [
+      "50"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "How many fire drills are conducted in a year?",
+    "section": "14.1",
+    "must_include": [
+      "2"
+    ],
+    "kind": "direct"
+  },
+  {
+    "question": "My life cover is how many times my annual salary?",
+    "section": "11.3",
+    "must_include": [
+      "3"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "How many months of service before I can apply for an internal transfer?",
+    "section": "18.3",
+    "must_include": [
+      "18"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "Is there a policy on tattoos or piercings?",
+    "section": null,
+    "must_include": [],
+    "kind": "not_covered"
+  },
+  {
+    "question": "Do I get a paid day off for volunteering?",
+    "section": null,
+    "must_include": [],
+    "kind": "not_covered"
+  },
+  {
+    "question": "Can the company help with relocation costs when I move to another country?",
+    "section": null,
+    "must_include": [],
+    "kind": "not_covered"
+  }
+]

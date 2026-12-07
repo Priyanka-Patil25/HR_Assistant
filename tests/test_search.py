@@ -25,9 +25,9 @@ def best(index, question):
 
 
 def test_tokens_drop_filler_and_plurals():
-    assert tokens("How many Casual Leaves do I get?") == ["casual", "leave"]
-    assert stem("policies") == "policy" and stem("leave") == "leave" and stem("class") == "class"
-
+    assert tokens("How many Casual Leaves do I get?") == ["casual", "leav"]
+    assert stem("leaves") == stem("leave") == stem("leaving")
+    assert stem("policies") == "policy" and stem("class") == "class"
 
 @pytest.mark.parametrize("question, section", [
     ("How many casual leaves do I get in a year?", "4.1"),

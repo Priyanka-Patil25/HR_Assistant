@@ -1,0 +1,106 @@
+[
+  {
+    "question": "How many minutes late can I arrive without getting a late mark?",
+    "section": "2.3",
+    "must_include": [
+      "15"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "In how many working days does HR reply to my queries?",
+    "section": "1.4",
+    "must_include": [
+      "3"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "How old must my laptop be before I can buy it from the company?",
+    "section": "9.5",
+    "must_include": [
+      "4"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "How much do I get per km if I ride my own motorbike?",
+    "section": "6.5",
+    "must_include": [
+      "4"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "What percentage of my basic salary goes to provident fund?",
+    "section": "17.3",
+    "must_include": [
+      "12"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "If the company pays for my course, how long must I stay afterwards?",
+    "section": "7.5",
+    "must_include": [
+      "9"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "By how many months can my probation be extended?",
+    "section": "13.1",
+    "must_include": [
+      "2"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "How long must my referred friend stay before I receive the referral bonus?",
+    "section": "13.3",
+    "must_include": [
+      "6"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "Up to what amount can I claim without a receipt?",
+    "section": "7.2",
+    "must_include": [
+      "1000"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "How many weeks can I work fully from home in one stretch?",
+    "section": "5.2",
+    "must_include": [
+      "6"
+    ],
+    "kind": "paraphrase"
+  },
+  {
+    "question": "Is cryptocurrency allowed for salary payment?",
+    "section": null,
+    "must_include": [],
+    "kind": "not_covered"
+  },
+  {
+    "question": "Can I get my electricity bill reimbursed?",
+    "section": null,
+    "must_include": [],
+    "kind": "not_covered"
+  },
+  {
+    "question": "Do I get a gift or a day off on my birthday?",
+    "section": null,
+    "must_include": [],
+    "kind": "not_covered"
+  },
+  {
+    "question": "Are there vegan options in the pantry?",
+    "section": null,
+    "must_include": [],
+    "kind": "not_covered"
+  }
+]
